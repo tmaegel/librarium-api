@@ -1,0 +1,50 @@
+---
+services:
+  librarium-api:
+    image: mcr.microsoft.com/devcontainers/go:2-1.27-trixie
+    environment:
+      DATABASE_URL: "postgres://librarium:librarium@librarium-db:5432/librarium?sslmode=disable"
+      JWT_SECRET: "super-secret-change-in-production"
+      LOG_LEVEL: "debug"
+      COVER_STORAGE_PATH: "/home/vscode/data/covers"
+      EBOOK_STORAGE_PATH: "/home/vscode/data/media/ebooks"
+      AUDIOBOOK_STORAGE_PATH: "/home/vscode/data/media/audiobooks"
+    volumes:
+      - ..:/workspace:cached
+      - cover-data:/home/vscode/data/covers
+      - media-data:/home/vscode/data/media
+      # Inherit the host's timezone so log/build timestamps
+      # match whoever runs the container
+      - /etc/localtime:/etc/localtime:ro
+    command: sleep infinity
+    depends_on:
+      - librarium-db
+
+  librarium-db:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: librarium
+      POSTGRES_USER: librarium
+      POSTGRES_PASSWORD: librarium
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U librarium"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  librarium-web:
+    image: ghcr.io/fireball1725/librarium-web:latest
+    ports:
+      - "3000:3000"
+    depends_on:
+      - librarium-api
+
+volumes:
+  db-data:
+  cover-data:
+  media-data:
