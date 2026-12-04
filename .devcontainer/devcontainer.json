@@ -1,24 +1,28 @@
 {
-  "name": "Development environment with postgres service",
+  "name": "Development environment with postgres and web service",
   "dockerComposeFile": "docker-compose.yaml",
 
   "service": "librarium-api",
   "workspaceFolder": "/workspace",
 
-  "features": {
-    "ghcr.io/devcontainers/features/nix:1": {}
-  },
+  "features": {},
 
   "customizations": {
     "vscode": {
-      "settings": {},
+      "settings": {
+        "[go]": {                                                                                                                                                                                                                                  
+         "editor.defaultFormatter": "golang.go",                                                                                                                                                                                                  
+         "editor.formatOnSave": true,                                                                                                                                                                                                             
+         "editor.codeActionsOnSave": {                                                                                                                                                                                                            
+           "source.organizeImports": "explicit"                                                                                                                                                                                                   
+         }                                                                                                                                                                                                                                        
+       }
+      },
       "extensions": ["golang.go"]
     }
   },
 
   "forwardPorts": [8080],
-
-  "postCreateCommand": "sudo mkdir -p /home/vscode/data/covers /home/vscode/data/media/ebooks /home/vscode/data/media/audiobooks && sudo chown -R vscode:vscode /data/covers /data/media",
 
   "mounts": [
     "source=${localEnv:HOME}/.ssh,target=/home/vscode/.ssh,type=bind,readonly"

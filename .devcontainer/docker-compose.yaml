@@ -1,7 +1,11 @@
 ---
 services:
   librarium-api:
-    image: mcr.microsoft.com/devcontainers/go:2-1.27-trixie
+    image: devcontainer-librarium-api
+    container_name: devcontainer-librarium-api
+    build:
+      context: .
+      dockerfile: Dockerfile
     environment:
       DATABASE_URL: "postgres://librarium:librarium@librarium-db:5432/librarium?sslmode=disable"
       JWT_SECRET: "super-secret-change-in-production"
@@ -22,6 +26,7 @@ services:
 
   librarium-db:
     image: postgres:16-alpine
+    container_name: devcontainer-librarium-db
     ports:
       - "5432:5432"
     environment:
@@ -39,6 +44,7 @@ services:
 
   librarium-web:
     image: ghcr.io/fireball1725/librarium-web:latest
+    container_name: devcontainer-librarium-web
     ports:
       - "3000:3000"
     depends_on:
